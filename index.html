@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Takvim & Ajanda</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='9' width='54' height='50' rx='12' fill='%23d93829'/%3E%3Cpath d='M5 22h54' stroke='white' stroke-width='5'/%3E%3Cpath d='M20 5v12M44 5v12' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M19 33h7v7h-7zm18 0h7v7h-7zm-18 12h7v7h-7zm18 0h7v7h-7z' fill='white'/%3E%3C/svg%3E">
+
+<style>
+:root {
+--bg-page:#f5f2ec;
+--surface:#fffdf9;
+--elevated:#fff;
+--subtle:#ede9e0;
+--hover:#e4dfd3;
+--text:#181715;
+--secondary:#67635b;
+--muted:#aaa49a;
+--border:rgba(24,23,21,.1);
+--accent:#d93829;
+--accent-soft:rgba(217,56,41,.12);
+--special-bg:#fff3d6;
+--special-border:#e5a93c;
+--special-text:#854d0e;
+--blue:#2563eb;
+--green:#16a34a;
+--orange:#ea580c;
+--purple:#7c3aed;
+--shadow:0 10px 30px -15px rgba(0,0,0,.18);
+}
+
+[data-theme="dark"] {
+--bg-page:#15171c;
+--surface:#20232b;
+--elevated:#292d37;
+--subtle:#303540;
+--hover:#3a404c;
+--text:#f2f3f5;
+--secondary:#b3b8c3;
+--muted:#707785;
+--border:rgba(255,255,255,.09);
+--accent:#fa6558;
+--accent-soft:rgba(250,101,88,.15);
+--special-bg:#40351f;
+--special-border:#a77a2d;
+--special-text:#f4ca76;
+--shadow:0 12px 35px -15px rgba(0,0,0,.5);
+}
+
+* {
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:"Inter","Segoe UI",sans-serif;
+}
+
+body {
+min-height:100vh;
+padding:24px 16px 50px;
+background:var(--bg-page);
+background-image:
+linear-gradient(to right,rgba(128,128,128,.035) 1px,transparent 1px),
+linear-gradient(to bottom,rgba(128,128,128,.035) 1px,transparent 1px);
+background-size:28px 28px;
+color:var(--text);
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer}
+
+.app {max-width:1160px;margin:auto}
+
+.topbar {
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+justify-content:space-between;
+gap:15px;
+margin-bottom:20px;
+padding:14px 17px;
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:22px;
+box-shadow:var(--shadow);
+}
+
+.period-controls {
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+gap:9px;
+position:relative;
+}
+
+.month-picker-btn {
+display:flex;
+align-items:center;
+gap:12px;
+min-width:215px;
+padding:9px 14px;
+border:1px solid var(--border);
+border-radius:15px;
+background:var(--subtle);
+color:var(--text);
+}
+
+.date-icon {
+width:37px;height:37px;
+display:grid;place-items:center;
+border-radius:11px;
+background:var(--accent);
+color:white;
+font-size:18px;
+}
+
+.date-labels {
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:2px;
+}
+
+.month-title {font-size:19px;font-weight:850}
+.year-title {font-size:11px;font-weight:700;color:var(--secondary)}
+
+.caret {margin-left:auto;color:var(--secondary)}
+
+.nav-group {
+display:flex;
+align-items:center;
+gap:5px;
+padding:4px;
+border:1px solid var(--border);
+border-radius:13px;
+background:var(--subtle);
+}
+
+.nav-btn {
+width:34px;height:34px;
+border:0;border-radius:9px;
+background:transparent;
+color:var(--text);
+font-size:23px;
+}
+
+.nav-btn:hover {background:var(--hover);color:var(--accent)}
+
+.today-btn,.filter-btn,.primary-btn,.secondary-btn {
+border:1px solid var(--border);
+border-radius:12px;
+font-size:13px;
+font-weight:750;
+}
+
+.today-btn,.filter-btn {
+height:40px;padding:0 13px;
+background:var(--subtle);
+color:var(--text);
+}
+
+.filter-btn.active {
+background:var(--special-bg);
+border-color:var(--special-border);
+color:var(--special-text);
+}
+
+.theme-btn {
+width:43px;height:43px;
+border:1px solid var(--border);
+border-radius:14px;
+background:var(--subtle);
+color:var(--text);
+font-size:21px;
+}
+
+.topbar-right {
+display:flex;
+flex:1 1 300px;
+justify-content:flex-end;
+align-items:center;
+gap:10px;
+}
+
+.search-box {
+position:relative;
+flex:1;
+max-width:360px;
+}
+
+.search-input-wrap {
+height:40px;
+display:flex;
+align-items:center;
+padding:0 12px;
+border:1px solid var(--border);
+border-radius:12px;
+background:var(--subtle);
+}
+
+.search-input {
+width:100%;
+border:0;outline:0;
+background:transparent;
+color:var(--text);
+font-size:13px;
+}
+
+.search-results {
+display:none;
+position:absolute;
+top:48px;
+right:0;
+width:min(390px,calc(100vw - 32px));
+max-height:350px;
+overflow:auto;
+z-index:35;
+padding:8px;
+background:var(--elevated);
+border:1px solid var(--border);
+border-radius:15px;
+box-shadow:var(--shadow);
+}
+
+.search-results.open {display:block}
+
+.search-section-label {
+padding:8px;
+font-size:11px;
+font-weight:800;
+color:var(--secondary);
+}
+
+.search-item {
+width:100%;
+display:flex;
+justify-content:space-between;
+gap:10px;
+padding:10px;
+border:0;
+border-radius:9px;
+text-align:left;
+background:transparent;
+color:var(--text);
+}
+
+.search-item:hover {background:var(--subtle)}
+.search-item-main {display:flex;flex-direction:column;gap:3px}
+.search-item-title {font-size:13px;font-weight:750}
+.search-item-sub,.search-item-date {font-size:11px;color:var(--secondary)}
+
+.primary-btn {
+height:40px;
+padding:0 16px;
+background:var(--accent);
+border-color:var(--accent);
+color:white;
+white-space:nowrap;
+}
+
+.primary-btn:hover {filter:brightness(.92)}
+
+.month-dropdown {
+display:none;
+position:absolute;
+z-index:30;
+top:calc(100% + 10px);
+left:0;
+width:310px;
+padding:16px;
+border:1px solid var(--border);
+border-radius:18px;
+background:var(--elevated);
+box-shadow:var(--shadow);
+}
+
+.month-dropdown.open {display:block}
+
+.dropdown-year-row {
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:14px;
+}
+
+.dropdown-year-label {font-size:17px;font-weight:850}
+
+.mini-arrow {
+width:32px;height:32px;
+border:1px solid var(--border);
+border-radius:9px;
+background:var(--subtle);
+color:var(--text);
+}
+
+.months-grid {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:7px;
+}
+
+.month-option {
+padding:11px 5px;
+border:0;border-radius:9px;
+background:transparent;
+color:var(--text);
+font-size:13px;
+font-weight:650;
+}
+
+.month-option.active {
+background:var(--accent-soft);
+color:var(--accent);
+font-weight:850;
+}
+
+.layout {
+display:grid;
+grid-template-columns:1.36fr .94fr;
+gap:22px;
+align-items:stretch;
+}
+
+.calendar-card,.events-panel {
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:22px;
+padding:20px;
+box-shadow:var(--shadow);
+}
+
+.calendar-card {
+--day-height:62px;
+height:calc(var(--day-height)*6 + 6px*5 + 114px);
+display:flex;
+flex-direction:column;
+}
+
+.calendar-legend {
+display:flex;
+flex-wrap:wrap;
+justify-content:space-between;
+gap:10px;
+padding-bottom:12px;
+margin-bottom:12px;
+border-bottom:1px solid var(--border);
+color:var(--secondary);
+font-size:12px;
+}
+
+.legend-items {display:flex;gap:14px;flex-wrap:wrap}
+.legend-item {display:flex;align-items:center;gap:6px}
+.legend-swatch {width:9px;height:9px;border-radius:3px}
+.legend-swatch.today {border:2px solid var(--accent)}
+.legend-swatch.special {background:var(--special-bg);border:1px solid var(--special-border)}
+.legend-swatch.event {background:var(--blue);border-radius:50%}
+
+.weekdays {
+display:grid;
+grid-template-columns:repeat(7,1fr);
+text-align:center;
+height:20px;
+margin-bottom:10px;
+align-items:center;
+color:var(--secondary);
+font-size:11px;
+font-weight:800;
+}
+
+.days {
+display:grid;
+grid-template-columns:repeat(7,1fr);
+grid-template-rows:repeat(6,var(--day-height));
+gap:6px;
+flex:1;
+}
+
+.day {
+width:100%;height:var(--day-height);
+position:relative;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+border:1px solid transparent;
+border-radius:13px;
+background:var(--elevated);
+color:var(--text);
+font-size:15px;
+font-weight:750;
+}
+
+.day:hover:not(.muted) {background:var(--hover)}
+.day.muted {background:transparent;color:var(--muted)}
+.day.has-special:not(.selected) {
+background:var(--special-bg);
+border-color:var(--special-border);
+color:var(--special-text);
+}
+.day.is-today:not(.selected) {border-color:var(--accent);color:var(--accent)}
+.day.selected {
+background:var(--accent);
+color:white;
+border-color:var(--accent);
+}
+
+.special-star {
+position:absolute;
+top:6px;right:7px;
+width:6px;height:6px;
+border-radius:50%;
+background:#d97706;
+}
+
+.dots {
+position:absolute;
+bottom:7px;
+display:flex;
+gap:3px;
+}
+
+.dot {width:5px;height:5px;border-radius:50%}
+.dot.blue {background:var(--blue)}
+.dot.green {background:var(--green)}
+.dot.orange {background:var(--orange)}
+.dot.purple {background:var(--purple)}
+.day.selected .dot {background:white}
+
+.events-panel {
+display:flex;
+flex-direction:column;
+min-height:100%;
+}
+
+.panel-header {
+display:flex;
+justify-content:space-between;
+gap:10px;
+padding-bottom:13px;
+margin-bottom:14px;
+border-bottom:1px solid var(--border);
+}
+
+.events-kicker {
+color:var(--accent);
+font-size:10px;
+font-weight:850;
+margin-bottom:4px;
+}
+
+.events-section-title {font-size:17px;font-weight:850}
+
+.selected-special-banner {
+display:none;
+padding:10px;
+margin-bottom:12px;
+border:1px solid var(--special-border);
+border-radius:11px;
+background:var(--special-bg);
+color:var(--special-text);
+font-size:12px;
+font-weight:750;
+}
+
+.selected-special-banner.visible {display:block}
+
+.event-list {
+display:flex;
+flex-direction:column;
+gap:10px;
+flex:1;
+overflow-y:auto;
+}
+
+.event-card {
+display:flex;
+align-items:center;
+gap:12px;
+padding:12px;
+border:1px solid var(--border);
+border-radius:12px;
+background:var(--elevated);
+}
+
+.event-card.editable {cursor:pointer}
+.event-card:hover {background:var(--subtle)}
+.event-card.special-card {background:var(--special-bg)}
+
+.event-bar {width:4px;height:38px;flex-shrink:0;border-radius:10px}
+.event-bar.blue {background:var(--blue)}
+.event-bar.green {background:var(--green)}
+.event-bar.orange {background:var(--orange)}
+.event-bar.purple {background:var(--purple)}
+.event-bar.special-bar {background:#d97706}
+
+.event-info {flex:1;min-width:0}
+.event-title-row {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.event-title {font-size:13px;font-weight:750;word-break:break-word}
+.event-meta {margin-top:3px;font-size:11px;color:var(--secondary)}
+.category-tag {font-size:10px;color:var(--secondary);background:var(--subtle);padding:3px 7px;border-radius:20px}
+.event-time {font-size:11px;font-weight:750;background:var(--subtle);padding:5px 7px;border-radius:7px;white-space:nowrap}
+.special-badge {font-size:10px;font-weight:800;color:var(--special-text)}
+.delete-btn {width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--secondary)}
+
+.empty-state {
+padding:28px 15px;
+border:1px dashed var(--border);
+border-radius:12px;
+text-align:center;
+color:var(--secondary);
+font-size:13px;
+margin:auto 0;
+}
+
+.modal-backdrop {
+display:none;
+position:fixed;
+inset:0;
+z-index:50;
+align-items:center;
+justify-content:center;
+padding:16px;
+background:rgba(0,0,0,.5);
+backdrop-filter:blur(5px);
+}
+
+.modal-backdrop.open {display:flex}
+
+.modal {
+width:100%;
+max-width:440px;
+padding:23px;
+border:1px solid var(--border);
+border-radius:21px;
+background:var(--elevated);
+color:var(--text);
+box-shadow:var(--shadow);
+max-height:90vh;
+overflow:auto;
+}
+
+.modal-title {font-size:19px;font-weight:850;margin-bottom:18px}
+.form-group {margin-bottom:13px}
+.form-label {display:block;margin-bottom:6px;color:var(--secondary);font-size:11px;font-weight:800}
+
+.form-input,.form-select {
+width:100%;
+padding:11px;
+border:1px solid var(--border);
+border-radius:9px;
+background:var(--subtle);
+color:var(--text);
+outline:0;
+}
+
+.form-row {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.secondary-btn {height:39px;padding:0 15px;background:var(--subtle);color:var(--text)}
+
+@media(max-width:880px) {
+.layout {grid-template-columns:1fr}
+}
+
+@media(max-width:600px) {
+body {padding:12px 9px 35px}
+.topbar {padding:12px}
+.topbar-right {flex-wrap:wrap}
+.search-box {max-width:none;flex-basis:100%;order:2}
+.period-controls {gap:6px}
+.month-picker-btn {min-width:175px;padding:7px 9px}
+.date-icon {width:32px;height:32px}
+.month-title {font-size:16px}
+.today-btn,.filter-btn {padding:0 9px;font-size:11px}
+.calendar-card {--day-height:50px;height:calc(var(--day-height)*6 + 6px*5 + 110px);padding:13px}
+.calendar-card,.events-panel {padding:14px}
+.days {gap:4px}
+.day {border-radius:9px;font-size:13px}
+.dots {bottom:5px}
+.special-star {top:4px;right:4px}
+.events-section-title {font-size:15px}
+.event-time {font-size:10px}
+.theme-btn {width:38px;height:40px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="topbar">
+<div class="period-controls">
+
+<button class="month-picker-btn" id="monthPickerBtn">
+<span class="date-icon">▦</span>
+<span class="date-labels">
+<span class="month-title" id="monthTitle">Aralık</span>
+<span class="year-title" id="yearTitle">2026</span>
+</span>
+<span class="caret">▼</span>
+</button>
+
+<div class="nav-group">
+<button class="nav-btn" id="prevMonthBtn">‹</button>
+<button class="nav-btn" id="nextMonthBtn">›</button>
+</div>
+
+<button class="today-btn" id="todayBtn">Bugün</button>
+<button class="filter-btn" id="specialFilterBtn">★ Özel Günler</button>
+<button class="theme-btn" id="themeBtn">☾</button>
+
+<div class="month-dropdown" id="monthDropdown">
+<div class="dropdown-year-row">
+<button class="mini-arrow" id="dropdownPrevYear">‹</button>
+<span class="dropdown-year-label" id="dropdownYearLabel"></span>
+<button class="mini-arrow" id="dropdownNextYear">›</button>
+</div>
+<div class="months-grid" id="monthsGrid"></div>
+</div>
+</div>
+
+<div class="topbar-right">
+<div class="search-box" id="searchBox">
+<div class="search-input-wrap">
+<input class="search-input" id="searchInput" placeholder="Etkinlik, özel gün veya tarih ara...">
+</div>
+<div class="search-results" id="searchResults"></div>
+</div>
+
+<!-- TEK ETKİNLİK EKLEME BUTONU -->
+<button class="primary-btn" id="openModalBtn">＋ Etkinlik Ekle</button>
+</div>
+</header>
+
+<main class="layout">
+<section class="calendar-card">
+<div class="calendar-legend">
+<div class="legend-items">
+<span class="legend-item"><span class="legend-swatch today"></span>Bugün</span>
+<span class="legend-item"><span class="legend-swatch special"></span>Özel Gün</span>
+<span class="legend-item"><span class="legend-swatch event"></span>Etkinlik</span>
+</div>
+<span id="specialCountLabel"></span>
+</div>
+
+<div class="weekdays">
+<span>Pzt</span><span>Sal</span><span>Çar</span>
+<span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+</div>
+
+<div class="days" id="calendarDays"></div>
+</section>
+
+<aside class="events-panel">
+<div class="panel-header">
+<div>
+<div class="events-kicker" id="eventsKicker">GÜNLÜK AJANDA</div>
+<h2 class="events-section-title" id="eventsTitle"></h2>
+</div>
+</div>
+
+<div class="selected-special-banner" id="selectedSpecialBanner"></div>
+<div class="event-list" id="eventList"></div>
+</aside>
+</main>
+</div>
+
+<div class="modal-backdrop" id="eventModal">
+<div class="modal">
+<h2 class="modal-title" id="modalTitle">Yeni Etkinlik Ekle</h2>
+
+<form id="eventForm">
+<div class="form-group">
+<label class="form-label">Etkinlik Başlığı</label>
+<input class="form-input" id="eventTitleInput" required placeholder="Etkinlik adı">
+</div>
+
+<div class="form-group">
+<label class="form-label">Tarih</label>
+<input class="form-input" id="eventDateInput" type="date" required>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label class="form-label">Başlangıç</label>
+<input class="form-input" id="eventStartTimeInput" type="time" value="10:00">
+</div>
+<div class="form-group">
+<label class="form-label">Bitiş</label>
+<input class="form-input" id="eventEndTimeInput" type="time" value="11:00">
+</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label class="form-label">Kategori</label>
+<select class="form-select" id="eventCategorySelect">
+<option>İş</option>
+<option>Kişisel</option>
+<option>Sağlık</option>
+<option>Eğitim</option>
+</select>
+</div>
+
+<div class="form-group">
+<label class="form-label">Renk</label>
+<select class="form-select" id="eventColorSelect">
+<option value="blue">Mavi</option>
+<option value="green">Yeşil</option>
+<option value="orange">Turuncu</option>
+<option value="purple">Mor</option>
+</select>
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label">Konum / Not</label>
+<input class="form-input" id="eventLocationInput" placeholder="Konum veya not">
+</div>
+
+<div class="modal-actions">
+<button class="secondary-btn" id="cancelModalBtn" type="button">İptal</button>
+<button class="primary-btn" type="submit" id="submitModalBtn">Kaydet</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+const MONTHS=[
+"Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
+"Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
+];
+
+const WEEKDAYS=[
+"Pazar","Pazartesi","Salı","Çarşamba",
+"Perşembe","Cuma","Cumartesi"
+];
+
+const STORAGE_KEY="responsive_calendar_events_v6";
+
+const SPECIAL_DAYS={
+"01-01":"Yılbaşı",
+"02-14":"Sevgililer Günü",
+"03-08":"Dünya Kadınlar Günü",
+"03-18":"Çanakkale Zaferi",
+"03-21":"Nevruz Bayramı",
+"04-23":"Ulusal Egemenlik ve Çocuk Bayramı",
+"05-01":"Emek ve Dayanışma Günü",
+"05-19":"Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+"05-29":"İstanbul'un Fethi",
+"06-05":"Dünya Çevre Günü",
+"07-15":"Demokrasi ve Millî Birlik Günü",
+"08-30":"Zafer Bayramı",
+"09-19":"Gaziler Günü",
+"10-29":"Cumhuriyet Bayramı",
+"11-10":"Atatürk'ü Anma Günü",
+"11-20":"Dünya Çocuk Hakları Günü",
+"11-24":"Öğretmenler Günü"
+};
+
+/* Diyanet takvimindeki dinî günler (2026–2027). */
+const RELIGIOUS_SPECIAL_DATES={
+"2026-01-15":["Miraç Kandili"],"2026-02-02":["Berat Kandili"],
+"2026-02-19":["Ramazan Başlangıcı"],"2026-03-16":["Kadir Gecesi"],
+"2026-03-19":["Ramazan Bayramı Arifesi"],
+"2026-03-20":["Ramazan Bayramı · 1. Gün"],"2026-03-21":["Ramazan Bayramı · 2. Gün"],"2026-03-22":["Ramazan Bayramı · 3. Gün"],
+"2026-05-26":["Kurban Bayramı Arifesi"],
+"2026-05-27":["Kurban Bayramı · 1. Gün"],"2026-05-28":["Kurban Bayramı · 2. Gün"],"2026-05-29":["Kurban Bayramı · 3. Gün"],"2026-05-30":["Kurban Bayramı · 4. Gün"],
+"2026-06-16":["Hicrî Yılbaşı"],"2026-06-25":["Aşure Günü"],"2026-08-24":["Mevlid Kandili"],
+"2026-12-10":["Üç Ayların Başlangıcı","Regaip Kandili"],
+"2027-01-04":["Miraç Kandili"],"2027-01-22":["Berat Kandili"],
+"2027-02-08":["Ramazan Başlangıcı"],"2027-03-05":["Kadir Gecesi"],
+"2027-03-08":["Ramazan Bayramı Arifesi"],
+"2027-03-09":["Ramazan Bayramı · 1. Gün"],"2027-03-10":["Ramazan Bayramı · 2. Gün"],"2027-03-11":["Ramazan Bayramı · 3. Gün"],
+"2027-05-15":["Kurban Bayramı Arifesi"],
+"2027-05-16":["Kurban Bayramı · 1. Gün"],"2027-05-17":["Kurban Bayramı · 2. Gün"],"2027-05-18":["Kurban Bayramı · 3. Gün"],"2027-05-19":["Kurban Bayramı · 4. Gün"],
+"2027-06-06":["Hicrî Yılbaşı"],"2027-06-15":["Aşure Günü"],"2027-08-13":["Mevlid Kandili"],
+"2027-11-29":["Üç Ayların Başlangıcı"],"2027-12-02":["Regaip Kandili"],"2027-12-24":["Miraç Kandili"]
+};
+
+const ISLAMIC_DATE_FORMATTER=(()=>{
+const options={day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"};
+try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",options);}
+catch{return new Intl.DateTimeFormat("en-u-ca-islamic-nu-latn",options);}
+})();
+
+function getCalculatedIslamicSpecials(key){
+const [year,month,day]=key.split("-").map(Number);
+const date=new Date(Date.UTC(year,month-1,day,12));
+const parts=Object.fromEntries(ISLAMIC_DATE_FORMATTER.formatToParts(date).map(part=>[part.type,part.value]));
+const hijriMonth=Number(parts.month),hijriDay=Number(parts.day);
+const specials=[];
+if(hijriMonth===1&&hijriDay===1)specials.push("Hicrî Yılbaşı");
+if(hijriMonth===1&&hijriDay===10)specials.push("Aşure Günü");
+if(hijriMonth===3&&hijriDay===11)specials.push("Mevlid Kandili");
+if(hijriMonth===7&&hijriDay===1)specials.push("Üç Ayların Başlangıcı");
+if(hijriMonth===7&&hijriDay<=7&&date.getUTCDay()===4)specials.push("Regaip Kandili");
+if(hijriMonth===7&&hijriDay===26)specials.push("Miraç Kandili");
+if(hijriMonth===8&&hijriDay===14)specials.push("Berat Kandili");
+if(hijriMonth===9&&hijriDay===1)specials.push("Ramazan Başlangıcı");
+if(hijriMonth===9&&hijriDay===26)specials.push("Kadir Gecesi");
+if(hijriMonth===9&&(hijriDay===29||hijriDay===30)){
+const tomorrow=new Date(Date.UTC(year,month-1,day+1,12));
+const next=Object.fromEntries(ISLAMIC_DATE_FORMATTER.formatToParts(tomorrow).map(part=>[part.type,part.value]));
+if(Number(next.month)===10&&Number(next.day)===1)specials.push("Ramazan Bayramı Arifesi");
+}
+if(hijriMonth===10&&hijriDay>=1&&hijriDay<=3)specials.push(`Ramazan Bayramı · ${hijriDay}. Gün`);
+if(hijriMonth===12&&hijriDay===9)specials.push("Kurban Bayramı Arifesi");
+if(hijriMonth===12&&hijriDay>=10&&hijriDay<=13)specials.push(`Kurban Bayramı · ${hijriDay-9}. Gün`);
+return specials;
+}
+
+const defaultEvents={
+"2026-12-08":[
+{id:"e1",title:"Haftalık Ürün Toplantısı",meta:"Toplantı Odası B",category:"İş",startTime:"10:00",endTime:"11:00",color:"blue"},
+{id:"e2",title:"Spor & Koşu",meta:"Sahil Yolu",category:"Sağlık",startTime:"18:30",endTime:"19:30",color:"green"}
+],
+"2026-12-10":[
+{id:"e3",title:"Fatura & Bütçe Kontrolü",meta:"Ev",category:"Kişisel",startTime:"20:00",endTime:"20:45",color:"orange"}
+],
+"2026-12-15":[
+{id:"e4",title:"Tasarım İnceleme",meta:"Online",category:"İş",startTime:"14:30",endTime:"15:30",color:"purple"}
+]
+};
+
+function loadEvents(){
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+return saved?JSON.parse(saved):structuredClone(defaultEvents);
+}catch{
+return structuredClone(defaultEvents);
+}
+}
+
+let eventsByDate=loadEvents();
+let onlySpecialMode=false;
+let editingContext=null;
+
+const $=id=>document.getElementById(id);
+
+const now=new Date();
+let currentYear=now.getFullYear();
+let currentMonth=now.getMonth();
+let selectedDateKey=formatDateKey(currentYear,currentMonth,now.getDate());
+let dropdownYear=currentYear;
+
+function formatDateKey(y,m,d){
+return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function saveEvents(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(eventsByDate));
+}catch{}
+}
+
+function getSpecial(key){
+const name=SPECIAL_DAYS[key.slice(5)];
+const [year,month,day]=key.split("-").map(Number);
+let religious=[];
+if(year===2026||year===2027)religious=RELIGIOUS_SPECIAL_DATES[key]||[];
+else religious=getCalculatedIslamicSpecials(key);
+const date=new Date(Date.UTC(year,month-1,day,12));
+const weekday=date.getUTCDay();
+const movable=[];
+if(month===5&&weekday===0&&Math.floor((day-1)/7)===1)movable.push("Anneler Günü");
+if(month===6&&weekday===0&&Math.floor((day-1)/7)===2)movable.push("Babalar Günü");
+return [...(name?[name]:[]),...movable,...religious].map((title,index)=>({
+id:`special-${key}-${index}`,title,meta:"Resmî / Dinî / Özel Gün",isSpecial:true
+}));
+}
+
+function formatTime(ev){
+return ev.startTime&&ev.endTime
+?`${ev.startTime} – ${ev.endTime}`
+:ev.startTime||ev.endTime||"";
+}
+
+/* TEMA */
+
+function setTheme(theme){
+document.documentElement.dataset.theme=theme;
+localStorage.setItem("calendar_theme",theme);
+$("themeBtn").textContent=theme==="dark"?"☀":"☾";
+}
+
+setTheme(localStorage.getItem("calendar_theme")||"light");
+
+$("themeBtn").addEventListener("click",()=>{
+setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+
+/* TAKVİM */
+
+function renderCalendar(){
+$("monthTitle").textContent=MONTHS[currentMonth];
+$("yearTitle").textContent=currentYear;
+calendarDays.innerHTML="";
+
+const first=new Date(currentYear,currentMonth,1);
+const offset=(first.getDay()+6)%7;
+const daysInMonth=new Date(currentYear,currentMonth+1,0).getDate();
+const prevDays=new Date(currentYear,currentMonth,0).getDate();
+
+const today=formatDateKey(now.getFullYear(),now.getMonth(),now.getDate());
+let specialCount=0;
+
+for(let i=offset-1;i>=0;i--){
+const div=document.createElement("div");
+div.className="day muted";
+div.textContent=prevDays-i;
+calendarDays.appendChild(div);
+}
+
+for(let d=1;d<=daysInMonth;d++){
+const key=formatDateKey(currentYear,currentMonth,d);
+const btn=document.createElement("button");
+btn.className="day";
+btn.dataset.date=key;
+btn.textContent=d;
+
+const special=getSpecial(key);
+const events=onlySpecialMode?[]:(eventsByDate[key]||[]);
+
+if(special.length){
+specialCount++;
+btn.classList.add("has-special");
+btn.title=special[0].title;
+const star=document.createElement("span");
+star.className="special-star";
+btn.appendChild(star);
+}
+
+if(key===today)btn.classList.add("is-today");
+if(key===selectedDateKey)btn.classList.add("selected");
+
+if(events.length){
+const dots=document.createElement("span");
+dots.className="dots";
+events.slice(0,4).forEach(ev=>{
+const dot=document.createElement("span");
+dot.className="dot "+(ev.color||"blue");
+dots.appendChild(dot);
+});
+btn.appendChild(dots);
+}
+
+calendarDays.appendChild(btn);
+}
+
+while(calendarDays.children.length<42){
+const div=document.createElement("div");
+div.className="day muted";
+div.textContent=calendarDays.children.length-daysInMonth-offset+1;
+calendarDays.appendChild(div);
+}
+
+$("specialCountLabel").textContent=MONTHS[currentMonth]+" · "+specialCount+" özel gün";
+}
+
+/* ETKİNLİKLER */
+
+function renderEvents(){
+const [y,m,d]=selectedDateKey.split("-").map(Number);
+const date=new Date(y,m-1,d);
+
+$("eventsTitle").textContent=`${d} ${MONTHS[m-1]} ${y} · ${WEEKDAYS[date.getDay()]}`;
+$("eventsKicker").textContent=onlySpecialMode?"ÖZEL GÜN GÖRÜNÜMÜ":"GÜNLÜK AJANDA";
+
+const special=getSpecial(selectedDateKey);
+const userEvents=onlySpecialMode?[]:[...(eventsByDate[selectedDateKey]||[])].sort((a,b)=>(a.startTime||"").localeCompare(b.startTime||""));
+
+if(special.length){
+$("selectedSpecialBanner").textContent="★ "+special[0].title+" · Özel Gün";
+$("selectedSpecialBanner").classList.add("visible");
+}else{
+$("selectedSpecialBanner").classList.remove("visible");
+}
+
+eventList.innerHTML="";
+const list=[...special,...userEvents];
+
+if(!list.length){
+const empty=document.createElement("div");
+empty.className="empty-state";
+empty.textContent=onlySpecialMode?"Bu tarihte özel gün bulunmuyor.":"Bu gün için henüz etkinlik yok.";
+eventList.appendChild(empty);
+return;
+}
+
+list.forEach(ev=>{
+const card=document.createElement("div");
+card.className=ev.isSpecial?"event-card special-card":"event-card editable";
+
+if(!ev.isSpecial)card.addEventListener("click",()=>openEditModal(selectedDateKey,ev));
+
+const bar=document.createElement("div");
+bar.className="event-bar "+(ev.isSpecial?"special-bar":(ev.color||"blue"));
+
+const info=document.createElement("div");
+info.className="event-info";
+
+const row=document.createElement("div");
+row.className="event-title-row";
+
+const title=document.createElement("div");
+title.className="event-title";
+title.textContent=ev.title;
+row.appendChild(title);
+
+if(ev.category){
+const cat=document.createElement("span");
+cat.className="category-tag";
+cat.textContent=ev.category;
+row.appendChild(cat);
+}
+
+const meta=document.createElement("div");
+meta.className="event-meta";
+meta.textContent=ev.meta||"Detay belirtilmedi";
+
+info.append(row,meta);
+card.append(bar,info);
+
+if(ev.isSpecial){
+const badge=document.createElement("span");
+badge.className="special-badge";
+badge.textContent="Özel Gün";
+card.appendChild(badge);
+}else{
+const time=document.createElement("span");
+time.className="event-time";
+time.textContent=formatTime(ev);
+card.appendChild(time);
+
+const del=document.createElement("button");
+del.className="delete-btn";
+del.textContent="✕";
+del.title="Sil";
+
+del.addEventListener("click",e=>{
+e.stopPropagation();
+eventsByDate[selectedDateKey]=(eventsByDate[selectedDateKey]||[]).filter(item=>item.id!==ev.id);
+if(!eventsByDate[selectedDateKey].length)delete eventsByDate[selectedDateKey];
+saveEvents();
+renderAll();
+});
+
+card.appendChild(del);
+}
+
+eventList.appendChild(card);
+});
+}
+
+function renderAll(){
+renderCalendar();
+renderEvents();
+}
+
+/* AY SEÇİCİ */
+
+const monthPickerBtn=$("monthPickerBtn");
+const monthDropdown=$("monthDropdown");
+const monthsGrid=$("monthsGrid");
+const calendarDays=$("calendarDays");
+const eventList=$("eventList");
+const eventModal=$("eventModal");
+const eventForm=$("eventForm");
+
+function renderMonthDropdown(){
+$("dropdownYearLabel").textContent=dropdownYear;
+monthsGrid.innerHTML="";
+
+MONTHS.forEach((name,index)=>{
+const btn=document.createElement("button");
+btn.className="month-option";
+btn.textContent=name;
+
+if(index===currentMonth&&dropdownYear===currentYear)btn.classList.add("active");
+
+btn.addEventListener("click",()=>{
+currentYear=dropdownYear;
+currentMonth=index;
+selectedDateKey=formatDateKey(currentYear,currentMonth,1);
+closeMonthDropdown();
+renderAll();
+});
+
+monthsGrid.appendChild(btn);
+});
+}
+
+function closeMonthDropdown(){
+monthDropdown.classList.remove("open");
+monthPickerBtn.setAttribute("aria-expanded","false");
+}
+
+function openMonthDropdown(){
+dropdownYear=currentYear;
+renderMonthDropdown();
+monthDropdown.classList.add("open");
+monthPickerBtn.setAttribute("aria-expanded","true");
+}
+
+monthPickerBtn.addEventListener("click",e=>{
+e.stopPropagation();
+monthDropdown.classList.contains("open")?closeMonthDropdown():openMonthDropdown();
+});
+
+$("dropdownPrevYear").addEventListener("click",e=>{
+e.stopPropagation();
+dropdownYear--;
+renderMonthDropdown();
+});
+
+$("dropdownNextYear").addEventListener("click",e=>{
+e.stopPropagation();
+dropdownYear++;
+renderMonthDropdown();
+});
+
+/* AY NAVİGASYONU */
+
+function changeMonth(amount){
+currentMonth+=amount;
+if(currentMonth<0){currentMonth=11;currentYear--;}
+if(currentMonth>11){currentMonth=0;currentYear++;}
+selectedDateKey=formatDateKey(currentYear,currentMonth,1);
+renderAll();
+}
+
+$("prevMonthBtn").addEventListener("click",()=>changeMonth(-1));
+$("nextMonthBtn").addEventListener("click",()=>changeMonth(1));
+
+$("todayBtn").addEventListener("click",()=>{
+const t=new Date();
+currentYear=t.getFullYear();
+currentMonth=t.getMonth();
+selectedDateKey=formatDateKey(currentYear,currentMonth,t.getDate());
+renderAll();
+});
+
+calendarDays.addEventListener("click",e=>{
+const day=e.target.closest(".day[data-date]");
+if(!day)return;
+selectedDateKey=day.dataset.date;
+renderAll();
+});
+
+/* ÖZEL GÜNLER FİLTRESİ */
+
+$("specialFilterBtn").addEventListener("click",()=>{
+onlySpecialMode=!onlySpecialMode;
+$("specialFilterBtn").classList.toggle("active",onlySpecialMode);
+renderAll();
+});
+
+/* MODAL */
+
+function openCreateModal(date=selectedDateKey){
+editingContext=null;
+$("modalTitle").textContent="Yeni Etkinlik Ekle";
+$("submitModalBtn").textContent="Kaydet";
+$("eventTitleInput").value="";
+$("eventDateInput").value=date;
+$("eventStartTimeInput").value="10:00";
+$("eventEndTimeInput").value="11:00";
+$("eventCategorySelect").value="İş";
+$("eventColorSelect").value="blue";
+$("eventLocationInput").value="";
+eventModal.classList.add("open");
+$("eventTitleInput").focus();
+}
+
+function openEditModal(date,ev){
+editingContext={dateKey:date,eventId:ev.id};
+$("modalTitle").textContent="Etkinliği Düzenle";
+$("submitModalBtn").textContent="Güncelle";
+$("eventDateInput").value=date;
+$("eventTitleInput").value=ev.title;
+$("eventStartTimeInput").value=ev.startTime||"10:00";
+$("eventEndTimeInput").value=ev.endTime||"";
+$("eventCategorySelect").value=ev.category||"İş";
+$("eventColorSelect").value=ev.color||"blue";
+$("eventLocationInput").value=ev.meta||"";
+eventModal.classList.add("open");
+}
+
+function closeModal(){
+eventModal.classList.remove("open");
+editingContext=null;
+}
+
+$("openModalBtn").addEventListener("click",()=>openCreateModal());
+$("cancelModalBtn").addEventListener("click",closeModal);
+
+eventModal.addEventListener("click",e=>{
+if(e.target===eventModal)closeModal();
+});
+
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape"){
+closeModal();
+closeMonthDropdown();
+$("searchResults").classList.remove("open");
+}
+});
+
+eventForm.addEventListener("submit",e=>{
+e.preventDefault();
+
+const title=$("eventTitleInput").value.trim();
+const targetDate=$("eventDateInput").value;
+if(!title||!targetDate)return;
+
+const payload={
+id:editingContext?editingContext.eventId:Date.now().toString(),
+title,
+meta:$("eventLocationInput").value.trim(),
+category:$("eventCategorySelect").value,
+startTime:$("eventStartTimeInput").value,
+endTime:$("eventEndTimeInput").value,
+color:$("eventColorSelect").value
+};
+
+if(editingContext){
+const old=editingContext.dateKey;
+eventsByDate[old]=(eventsByDate[old]||[]).filter(ev=>ev.id!==editingContext.eventId);
+if(!eventsByDate[old].length)delete eventsByDate[old];
+}
+
+if(!eventsByDate[targetDate])eventsByDate[targetDate]=[];
+eventsByDate[targetDate].push(payload);
+
+if(onlySpecialMode){
+onlySpecialMode=false;
+$("specialFilterBtn").classList.remove("active");
+}
+
+saveEvents();
+
+const [y,m]=targetDate.split("-").map(Number);
+currentYear=y;
+currentMonth=m-1;
+selectedDateKey=targetDate;
+
+closeModal();
+renderAll();
+checkReminders();
+});
+
+/* ARAMA: ALFABETİK SIRALAMA */
+
+function parseDate(text){
+  const s=text.trim().toLocaleLowerCase("tr");
+  let match=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+  if(match){
+    const y=+match[1],m=+match[2]-1,d=+match[3];
+    const dt=new Date(y,m,d);
+    if(dt.getFullYear()===y&&dt.getMonth()===m&&dt.getDate()===d)
+      return formatDateKey(y,m,d);
+  }
+
+  match=s.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?$/);
+
+  if(match){
+    const d=+match[1],m=+match[2]-1,y=match[3]?+match[3]:currentYear;
+    const dt=new Date(y,m,d);
+    if(dt.getFullYear()===y&&dt.getMonth()===m&&dt.getDate()===d)
+      return formatDateKey(y,m,d);
+  }
+
+  if(/^\d{1,2}$/.test(s)){
+    const d=+s;
+    const dt=new Date(currentYear,currentMonth,d);
+    if(dt.getMonth()===currentMonth&&dt.getDate()===d)
+      return formatDateKey(currentYear,currentMonth,d);
+  }
+
+  return null;
+}
+
+function jumpToDate(key){
+  const [y,m]=key.split("-").map(Number);
+  currentYear=y;
+  currentMonth=m-1;
+  selectedDateKey=key;
+  $("searchResults").classList.remove("open");
+  renderAll();
+}
+
+function renderSearch(){
+  const q=$("searchInput").value.trim().toLocaleLowerCase("tr");
+  const results=$("searchResults");
+  results.innerHTML="";
+
+  if(!q){
+    results.classList.remove("open");
+    return;
+  }
+
+  function addSection(label){
+    const el=document.createElement("div");
+    el.className="search-section-label";
+    el.textContent=label;
+    results.appendChild(el);
+  }
+
+  function addResult(title,sub,date){
+    const btn=document.createElement("button");
+    btn.className="search-item";
+
+    const main=document.createElement("span");
+    main.className="search-item-main";
+
+    const t=document.createElement("span");
+    t.className="search-item-title";
+    t.textContent=title;
+
+    const s=document.createElement("span");
+    s.className="search-item-sub";
+    s.textContent=sub;
+
+    main.append(t,s);
+
+    const right=document.createElement("span");
+    right.className="search-item-date";
+    right.textContent=date;
+
+    btn.append(main,right);
+
+    btn.addEventListener("click",()=>{
+      jumpToDate(date);
+    });
+
+    results.appendChild(btn);
+  }
+
+  const parsed=parseDate(q);
+
+  if(parsed){
+    addSection("Tarihe Git");
+    addResult("Bu tarihe git","Takvim tarihi",parsed);
+  }
+
+  const specialMatches=[];
+  const eventMatches=[];
+
+  const normalize=text=>
+    String(text||"").toLocaleLowerCase("tr").trim();
+
+  /* Seçili yılın sabit ve dinî özel günlerini tara */
+  for(let month=0;month<12;month++){
+    const daysInMonth=new Date(currentYear,month+1,0).getDate();
+    for(let day=1;day<=daysInMonth;day++){
+      const key=formatDateKey(currentYear,month,day);
+      getSpecial(key).forEach(item=>{
+        if(normalize(item.title).startsWith(q))specialMatches.push({title:item.title,key});
+      });
+    }
+  }
+
+  /* Kullanıcının etkinliklerini tara */
+  Object.entries(eventsByDate).forEach(([key,items])=>{
+    items.forEach(ev=>{
+      const title=normalize(ev.title);
+
+      if(title.startsWith(q)){
+        eventMatches.push({
+          title:ev.title,
+          key,
+          meta:ev.category||"Etkinlik"
+        });
+      }
+    });
+  });
+
+  /* Türkçe alfabetik sıralama */
+  const sortTR=(a,b)=>
+    a.title.localeCompare(b.title,"tr",{sensitivity:"base"});
+
+  specialMatches.sort(sortTR);
+  eventMatches.sort(sortTR);
+
+  if(specialMatches.length){
+    addSection("★ Özel Günler · Türkçe A-Z");
+
+    specialMatches.forEach(x=>{
+      addResult("★ "+x.title,"Özel Gün",x.key);
+    });
+  }
+
+  if(eventMatches.length){
+    addSection("Etkinlikler · Türkçe A-Z");
+
+    eventMatches.forEach(x=>{
+      addResult(x.title,x.meta,x.key);
+    });
+  }
+
+  if(!parsed&&!specialMatches.length&&!eventMatches.length){
+    const empty=document.createElement("div");
+    empty.className="empty-state";
+    empty.textContent="Bu harfle başlayan sonuç bulunamadı.";
+    results.appendChild(empty);
+  }
+
+  results.classList.add("open");
+}
+
+$("searchInput").addEventListener("input",renderSearch);
+$("searchInput").addEventListener("focus",renderSearch);
+
+$("searchInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    const key=parseDate(e.target.value);
+    if(key){
+      e.preventDefault();
+      jumpToDate(key);
+    }
+  }
+});
+
+document.addEventListener("click",e=>{
+  if(!monthDropdown.contains(e.target)&&!monthPickerBtn.contains(e.target))
+    closeMonthDropdown();
+
+  if(!$("searchBox").contains(e.target))
+    $("searchResults").classList.remove("open");
+});/* SON 10 DAKİKA HATIRLATMASI */
+
+const REMINDER_STORAGE_KEY="calendar_notified_10m";
+let reminderAudioContext=null;
+let reminderAudioReady=false;
+
+/* Tarayıcılar sesi ilk kullanıcı etkileşiminden önce başlatmayabilir. */
+function enableReminderAudio(){
+if(reminderAudioReady)return;
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass)return;
+try{
+reminderAudioContext=new AudioContextClass();
+reminderAudioContext.resume().then(()=>{reminderAudioReady=true;}).catch(()=>{});
+}catch{}
+}
+
+document.addEventListener("pointerdown",enableReminderAudio,{once:true});
+document.addEventListener("keydown",enableReminderAudio,{once:true});
+
+function playReminderSound(){
+if(!reminderAudioContext||!reminderAudioReady)return;
+try{
+const ctx=reminderAudioContext;
+const now=ctx.currentTime;
+/* iPhone'daki “Halkalar” sesine yakın, çınlayan kısa melodi */
+[[659.25,0],[783.99,0.14],[987.77,0.28],[783.99,0.51],[659.25,0.72]].forEach(([frequency,delay])=>{
+[[frequency,0.12,0.34],[frequency*2.76,0.025,0.2]].forEach(([pitch,peak,duration])=>{
+const oscillator=ctx.createOscillator();
+const volume=ctx.createGain();
+oscillator.type="sine";
+oscillator.frequency.setValueAtTime(pitch,now+delay);
+volume.gain.setValueAtTime(0.0001,now+delay);
+volume.gain.exponentialRampToValueAtTime(peak,now+delay+0.018);
+volume.gain.exponentialRampToValueAtTime(0.0001,now+delay+duration);
+oscillator.connect(volume);
+volume.connect(ctx.destination);
+oscillator.start(now+delay);
+oscillator.stop(now+delay+duration+0.01);
+});
+});
+}catch{}
+try{if("vibrate" in navigator)navigator.vibrate([100,60,100]);}catch{}
+}
+
+function getNotifiedReminders(){
+try{return JSON.parse(localStorage.getItem(REMINDER_STORAGE_KEY)||"{}");}
+catch{return {};}
+}
+
+function showReminder(event,dateKey){
+playReminderSound();
+let stack=document.getElementById("reminderStack");
+if(!stack){
+stack=document.createElement("div");
+stack.id="reminderStack";
+stack.setAttribute("role","region");
+stack.setAttribute("aria-label","Etkinlik bildirimleri");
+stack.setAttribute("aria-live","polite");
+Object.assign(stack.style,{
+position:"fixed",right:"20px",bottom:"20px",zIndex:"100",
+display:"flex",flexDirection:"column",gap:"10px",
+width:"min(370px,calc(100vw - 32px))",pointerEvents:"none"
+});
+document.body.appendChild(stack);
+}
+
+const toast=document.createElement("div");
+Object.assign(toast.style,{
+display:"flex",alignItems:"flex-start",gap:"12px",padding:"15px",
+border:"1px solid var(--border)",borderLeft:"4px solid var(--accent)",
+borderRadius:"16px",background:"var(--elevated)",color:"var(--text)",
+boxShadow:"var(--shadow)",pointerEvents:"auto",
+animation:"reminderSlideIn .28s ease-out"
+});
+
+const icon=document.createElement("span");
+icon.textContent="◷";
+Object.assign(icon.style,{
+width:"34px",height:"34px",flexShrink:"0",display:"grid",placeItems:"center",
+borderRadius:"11px",background:"var(--accent-soft)",color:"var(--accent)",fontSize:"20px"
+});
+
+const content=document.createElement("div");
+content.style.cssText="flex:1;min-width:0";
+const heading=document.createElement("div");
+heading.textContent="Etkinliğin 10 dakika içinde";
+heading.style.cssText="font-size:12px;font-weight:800;margin-bottom:4px";
+const title=document.createElement("div");
+title.textContent=event.title;
+title.style.cssText="font-size:14px;font-weight:750;overflow-wrap:anywhere";
+const detail=document.createElement("div");
+detail.textContent=`${dateKey} · ${event.startTime}`;
+detail.style.cssText="font-size:11px;color:var(--secondary);margin-top:5px";
+content.append(heading,title,detail);
+
+const close=document.createElement("button");
+close.type="button";
+close.textContent="×";
+close.setAttribute("aria-label","Bildirimi kapat");
+Object.assign(close.style,{
+border:"0",background:"transparent",color:"var(--secondary)",
+fontSize:"20px",lineHeight:"1",cursor:"pointer",padding:"0 2px"
+});
+close.addEventListener("click",()=>toast.remove());
+toast.append(icon,content,close);
+stack.appendChild(toast);
+setTimeout(()=>toast.remove(),12000);
+}
+
+function checkReminders(){
+const nowTime=Date.now();
+const tenMinutes=10*60*1000;
+const notified=getNotifiedReminders();
+let changed=false;
+
+Object.entries(eventsByDate).forEach(([dateKey,items])=>{
+items.forEach(event=>{
+if(!event.startTime)return;
+const match=event.startTime.match(/^(\d{2}):(\d{2})$/);
+if(!match)return;
+const [year,month,day]=dateKey.split("-").map(Number);
+const startAt=new Date(year,month-1,day,+match[1],+match[2],0,0).getTime();
+const remaining=startAt-nowTime;
+if(remaining<=0||remaining>tenMinutes)return;
+
+const uniqueKey=`${dateKey}-${event.id}-${event.startTime}`;
+if(notified[uniqueKey])return;
+showReminder(event,dateKey);
+notified[uniqueKey]=true;
+changed=true;
+});
+});
+
+if(changed){
+try{localStorage.setItem(REMINDER_STORAGE_KEY,JSON.stringify(notified));}catch{}
+}
+}
+
+const reminderAnimation=document.createElement("style");
+reminderAnimation.textContent="@keyframes reminderSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){#reminderStack{left:auto!important;right:max(16px,env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;width:min(370px,calc(100vw - 32px))!important}#reminderStack>div{max-width:100%}}";
+document.head.appendChild(reminderAnimation);
+
+/* Sayfa açık kaldığı sürece yaklaşan etkinlikleri kontrol et */
+checkReminders();
+setInterval(checkReminders,15000);
+
+/* BAŞLANGIÇ */
+renderAll();
+
+</script>
+</body>
+</html>
